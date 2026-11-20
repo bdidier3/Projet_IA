@@ -5,7 +5,7 @@
 > Des villes sont regroupées selon leur climat sur plusieurs années. Un agent recommande une destination en appelant des outils : recherche dans les groupes, météo prévue via une API.
 > Données : [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, sans clé). 🛠️ La liste des villes est à constituer (par exemple les préfectures françaises).
 
-Ce README est notre **feuille de route** : il explique, étape par étape, ce qu'il faut faire, en s'appuyant sur les cours du module (CM2, TP1, TP6, TP7). À la fin du projet, on le remplace par le README de rendu (modèle en [étape 9](#étape-9--le-readme-de-rendu)).
+Ce document est notre **feuille de route** : il explique, étape par étape, ce qu'il faut faire, en s'appuyant sur les cours du module (CM2, TP1, TP6, TP7). Le README de rendu est à la racine du dépôt.
 
 ---
 
@@ -67,11 +67,10 @@ Les deux notions doivent avoir un **vrai rôle** : si l'on en retire une, l'appl
 ## Étape 1 — Installer l'environnement
 
 ```bash
-cd ~/Bureau/BUT3/IA/IA_BUT3/Projet_IA
+cd ~/Bureau/BUT3/IA/Projet_IA
 uv venv --python 3.12
 source .venv/bin/activate
-uv pip install pandas numpy scikit-learn scipy matplotlib joblib openai python-dotenv streamlit jupyterlab
-uv pip freeze > requirements.txt
+uv pip install -r requirements.txt
 ```
 
 ### La clé d'API (TP6, section 2.1)
@@ -99,109 +98,56 @@ data/brut/
 EOF
 ```
 
-> Sans clé Mistral, Ollama fonctionne aussi (voir [Installer_Ollama.md](../Installer_Ollama.md)) : il suffit de changer les trois lignes du `.env`. Attention : il faut un modèle qui sait appeler des outils.
+> Sans clé Mistral, Ollama fonctionne aussi (voir [Installer_Ollama.md](../../IA_BUT3/Installer_Ollama.md)) : il suffit de changer les trois lignes du `.env`. Attention : il faut un modèle qui sait appeler des outils.
 
-### L'arborescence visée
+### L'arborescence du projet
 
 ```
 Projet_IA/
-├── README.md
+├── README.md                    ← README de rendu
 ├── requirements.txt
-├── .env.example            ← modèle du .env (sans la clé)
-├── .gitignore
+├── .env.example                 ← modèle du .env (sans la clé)
+├── app.py                       ← interface Streamlit
 ├── data/
-│   ├── villes.csv          ← 🛠️ liste des préfectures + coordonnées (étape 2)
-│   ├── brut/               ← une réponse Open-Meteo par ville (non commité, régénérable)
-│   ├── climat_journalier.csv
-│   ├── climat_mensuel.csv  ← 1 ligne par (ville, mois) : utilisé par les outils
+│   ├── villes.csv               ← 🛠️ 50 villes + coordonnées (étape 2)
+│   ├── meteo_historique.csv     ← historique journalier 2015-2024 (étape 3)
+│   ├── climat_mensuel.csv       ← 1 ligne par (ville, mois) : utilisé par les outils
 │   └── variables_clustering.csv ← 1 ligne par ville : utilisé par le K-Means
-├── scripts/
-│   ├── 01_villes.py        ← géocodage des préfectures
-│   └── 02_climat.py        ← téléchargement de l'historique
+├── src/
+│   ├── charger_villes.py        ← chargement + vérification de villes.csv
+│   ├── recuperer_meteo.py       ← téléchargement Open-Meteo (reprise, erreurs 429)
+│   ├── preparer_donnees.py      ← étape 4
+│   ├── outils.py                ← fonctions des outils + descriptions JSON Schema
+│   └── agent.py                 ← appeler(), executer(), discuter() (repris du TP7)
 ├── notebooks/
-│   ├── 01_clustering.ipynb ← expérience n° 1 + joblib.dump
-│   └── 02_eval_agent.ipynb ← expérience n° 2
-├── modeles/
-│   ├── clustering.joblib   ← scaler + kmeans + liste des variables
-│   └── villes_clusters.csv ← chaque ville avec son groupe + noms des personas
-├── outils.py               ← fonctions Python + descriptions JSON Schema des outils
-├── agent.py                ← appeler(), executer(), assistant() (repris du TP7)
-└── app.py                  ← interface Streamlit
+│   ├── 01_clustering.ipynb      ← expérience n° 1 + joblib.dump
+│   └── 02_eval_agent.ipynb      ← expérience n° 2
+├── modeles/                     ← produit par 01_clustering.ipynb
+└── docs/feuille_de_route.md     ← ce document
 ```
 
 ---
 
-## Étape 2 — Constituer la liste des villes 🛠️
+## Étape 2 — Constituer la liste des villes 🛠️ ✅
 
-C'est la partie « à rédiger nous-mêmes ».
+C'est la partie « à rédiger nous-mêmes ». Choix fait : **50 villes** de France métropolitaine (préfectures et grandes
+villes), réparties sur tout le territoire (littoraux, montagne, Nord-Est, Sud-Ouest, Corse), avec leurs coordonnées
+saisies dans `data/villes.csv` (colonnes `ville,code_postal,latitude,longitude`). `src/charger_villes.py` vérifie
+le fichier (colonnes, valeurs manquantes, doublons, coordonnées valides).
 
-1. Écrire `data/villes.csv` à la main avec les **96 préfectures de métropole** (colonnes `ville,departement,code`). Les DOM (Fort-de-France, Cayenne…) ont un climat tropical : à exclure au départ (ils formeraient un groupe à eux seuls, comme des **valeurs aberrantes** qui tirent un centroïde — TP1, section 3.6). On peut les ajouter plus tard comme expérience ou limite.
-2. Compléter latitude et longitude avec l'API de géocodage d'Open-Meteo (la même que dans `meteo()` au TP7), **filtrée sur la France** pour éviter les homonymes (Laval au Canada, Valence en Espagne…) :
-
-```python
-# scripts/01_villes.py
-import json, time, urllib.parse, urllib.request
-import pandas as pd
-
-def lire_json(url, parametres):
-    with urllib.request.urlopen(url + "?" + urllib.parse.urlencode(parametres), timeout=15) as reponse:
-        return json.load(reponse)
-
-villes = pd.read_csv("data/villes.csv")
-coords = []
-for ville in villes["ville"]:
-    lieux = lire_json("https://geocoding-api.open-meteo.com/v1/search",
-                      {"name": ville, "count": 1, "language": "fr", "countryCode": "FR"}).get("results") or [{}]
-    coords.append((lieux[0].get("latitude"), lieux[0].get("longitude")))
-    time.sleep(0.2)
-villes[["latitude", "longitude"]] = coords
-villes.to_csv("data/villes.csv", index=False)
-print(villes[villes["latitude"].isna()])   # villes non trouvées : à corriger à la main
-```
-
-3. **Vérifier** les coordonnées : tracer les points sur une carte (`st.map` ou un nuage latitude/longitude) et corriger à la main les villes mal placées. À noter dans le README (limite : géocodage automatique).
+> Les DOM (Fort-de-France, Cayenne…) sont exclus : climat tropical, ils formeraient un groupe à eux seuls, comme des
+> **valeurs aberrantes** qui tirent un centroïde (TP1, section 3.6). À citer comme limite.
 
 ---
 
-## Étape 3 — Télécharger l'historique climatique
+## Étape 3 — Télécharger l'historique climatique ✅
 
-On utilise l'API **historique** d'Open-Meteo (`archive-api.open-meteo.com/v1/archive`, données de réanalyse ERA5), une fois pour toutes, **en dehors de l'application** : l'appli ne lit que les CSV.
+`python src/recuperer_meteo.py` interroge l'API **historique** d'Open-Meteo (`archive-api.open-meteo.com/v1/archive`,
+réanalyse ERA5), une fois pour toutes, **en dehors de l'application** : l'appli ne lit que les CSV.
 
-- **Période** : plusieurs années pleines, par exemple **2020-01-01 → 2024-12-31** (5 ans). Plus d'années = moyennes plus stables, mais plus de quota consommé.
-- **Variables quotidiennes** : `temperature_2m_max`, `temperature_2m_min`, `precipitation_sum`, `sunshine_duration`, `wind_speed_10m_max`.
-
-```python
-# scripts/02_climat.py
-import json, os, time, urllib.parse, urllib.request
-import pandas as pd
-
-VARIABLES = "temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration,wind_speed_10m_max"
-os.makedirs("data/brut", exist_ok=True)
-villes = pd.read_csv("data/villes.csv")
-
-for _, v in villes.iterrows():
-    fichier = f"data/brut/{v['code']}.json"
-    if os.path.exists(fichier):              # reprise possible si le script s'arrête
-        continue
-    url = "https://archive-api.open-meteo.com/v1/archive?" + urllib.parse.urlencode({
-        "latitude": v["latitude"], "longitude": v["longitude"],
-        "start_date": "2020-01-01", "end_date": "2024-12-31",
-        "daily": VARIABLES, "timezone": "Europe/Paris"})
-    with urllib.request.urlopen(url, timeout=60) as r:
-        json.dump(json.load(r), open(fichier, "w"))
-    print("ok", v["ville"])
-    time.sleep(2)                            # rester poli avec l'API gratuite
-
-lignes = []
-for _, v in villes.iterrows():
-    d = pd.DataFrame(json.load(open(f"data/brut/{v['code']}.json"))["daily"])
-    d["ville"] = v["ville"]
-    lignes.append(d)
-jours = pd.concat(lignes).rename(columns={"time": "date"})
-jours.to_csv("data/climat_journalier.csv", index=False)
-```
-
-> ⚠️ L'API gratuite limite le nombre d'appels par minute, par heure et par jour, et une longue période « compte » pour plusieurs appels. Si on reçoit une erreur 429, on attend et on relance : le script saute les villes déjà téléchargées. Si le quota du jour est épuisé, on réduit la période ou on reprend le lendemain.
+- **Période** : 2015-01-01 → 2024-12-31 (10 ans) ; plus d'années = moyennes plus stables.
+- **Variables quotidiennes** : `temperature_2m_mean`, `temperature_2m_min`, `temperature_2m_max`, `precipitation_sum`, `sunshine_duration`.
+- Le script reprend là où il s'est arrêté et attend en cas d'erreur 429 (quota de l'API gratuite dépassé).
 
 > 💡 `sunshine_duration` est en **secondes** (jusqu'à ~50 000 par jour), alors que la pluie est en mm (0 à 30). C'est exactement le **piège des échelles** du TP1 (section 2.2) : on convertit en heures pour la lisibilité, et on **standardise** de toute façon avant le K-Means. Excellent exemple pour la soutenance.
 
@@ -301,9 +247,9 @@ OUTIL_GROUPES = {
     "function": {
         "name": "decrire_groupes",
         "description": ("Décrit les familles de climat des préfectures de France métropolitaine, obtenues par "
-                        "clustering (K-Means) sur la météo 2020-2024. Pour chaque groupe : son nom, son nombre de "
+                        "clustering (K-Means) sur la météo 2015-2024. Pour chaque groupe : son nom, son nombre de "
                         "villes et son climat moyen pour le mois demandé. À utiliser en premier pour recommander "
-                        "une destination selon un climat souhaité. Ce sont des moyennes sur 5 ans, pas des prévisions."),
+                        "une destination selon un climat souhaité. Ce sont des moyennes sur 10 ans, pas des prévisions."),
         "parameters": {
             "type": "object",
             "properties": {
@@ -399,7 +345,7 @@ Noter le **nom exact du modèle et la date** (un LLM n'est pas strictement repro
 | Onglet « Les groupes » | carte des préfectures colorée par groupe, tableau des personas, graphique ACP, choix du mois | clustering |
 | Onglet « Conseiller » | discussion `st.chat_message` / `st.chat_input` avec l'agent | tool use |
 | Sous chaque réponse | `st.expander("Outils appelés")` : nom, arguments, résultat de chaque appel | tool use (journal) |
-| Barre latérale | modèle utilisé, `k`, silhouette, rappel « moyennes 2020-2024 » | les deux |
+| Barre latérale | modèle utilisé, `k`, silhouette, rappel « moyennes 2015-2024 » | les deux |
 
 ```python
 import joblib, pandas as pd, streamlit as st
@@ -480,13 +426,13 @@ if question := st.chat_input("Où voulez-vous partir ?"):
 
 ## Récapitulatif des tâches
 
-- [ ] Étape 1 : environnement, `.env`, `.env.example`, `.gitignore`
-- [ ] Étape 2 : `data/villes.csv` (96 préfectures) + coordonnées vérifiées
-- [ ] Étape 3 : historique Open-Meteo téléchargé (`climat_journalier.csv`)
-- [ ] Étape 4 : `climat_mensuel.csv` + `variables_clustering.csv`
-- [ ] Étape 5 : clustering, expérience n° 1, personas, `joblib.dump`
-- [ ] Étape 6 : outils + agent qui fonctionne en ligne de commande
-- [ ] Étape 7 : jeu de questions annoté + expérience n° 2
-- [ ] Étape 8 : application Streamlit (**point d'étape semaine du 30/11**)
-- [ ] Étape 9 : README de rendu (**13/12, 23 h 59**)
+- [x] Étape 1 : environnement, `.env.example`, `.gitignore` (chacun crée son `.env` avec sa clé)
+- [x] Étape 2 : `data/villes.csv` (50 villes) + coordonnées vérifiées
+- [x] Étape 3 : historique Open-Meteo 2015-2024 téléchargé (`meteo_historique.csv`)
+- [x] Étape 4 : `climat_mensuel.csv` + `variables_clustering.csv` (`src/preparer_donnees.py`)
+- [x] Étape 5 : clustering, expérience n° 1, personas, `joblib.dump` (`notebooks/01_clustering.ipynb`)
+- [x] Étape 6 : outils + agent (`src/outils.py`, `src/agent.py`) — **à tester avec une clé** : `python -m src.agent`
+- [ ] Étape 7 : notebook prêt (`notebooks/02_eval_agent.ipynb`) — **à exécuter avec une clé**, puis rédiger l'interprétation
+- [x] Étape 8 : application Streamlit (`streamlit run app.py`) (**point d'étape semaine du 30/11**)
+- [ ] Étape 9 : README de rendu — compléter les résultats de l'expérience 2 (**13/12, 23 h 59**)
 - [ ] Étape 10 : répétition du cours inversé chronométrée

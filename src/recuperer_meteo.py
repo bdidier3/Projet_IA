@@ -144,10 +144,10 @@ def recuperer_toutes_les_villes():
         nom = ville["ville"]
 
         if nom in villes_terminees:
-            print(f"[{index + 1}/50] {nom} déjà récupérée, passage.")
+            print(f"[{index + 1}/{len(villes)}] {nom} déjà récupérée, passage.")
             continue
 
-        print(f"[{index + 1}/50] Récupération de {nom}...")
+        print(f"[{index + 1}/{len(villes)}] Récupération de {nom}...")
 
         meteo = recuperer_meteo_ville(ville)
 

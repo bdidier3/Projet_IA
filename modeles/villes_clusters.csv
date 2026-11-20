@@ -1,0 +1,51 @@
+ville,latitude,longitude,groupe,silhouette,pc1,pc2,nom_groupe
+Ajaccio,41.9192,8.7386,1,0.398,6.487,1.471,méditerranéen chaud et sec
+Albi,43.9298,2.148,3,0.24,0.588,0.18,"Sud intérieur, étés chauds"
+Amiens,49.8941,2.2958,0,0.532,-3.224,0.092,"tempéré du Nord et de l'Est, hivers frais"
+Angers,47.4784,-0.5632,0,0.259,-0.482,0.312,"tempéré du Nord et de l'Est, hivers frais"
+Annecy,45.8992,6.1294,0,0.327,-1.905,-1.191,"tempéré du Nord et de l'Est, hivers frais"
+Auxerre,47.7986,3.5673,0,0.592,-2.085,-0.425,"tempéré du Nord et de l'Est, hivers frais"
+Bayonne,43.4929,-1.4748,2,0.153,1.283,3.873,océanique doux et humide
+Belfort,47.6386,6.8638,0,0.5,-3.854,-1.334,"tempéré du Nord et de l'Est, hivers frais"
+Besancon,47.2378,6.0241,0,0.464,-2.916,-0.176,"tempéré du Nord et de l'Est, hivers frais"
+Bordeaux,44.8378,-0.5792,3,0.229,1.416,1.397,"Sud intérieur, étés chauds"
+Bourges,47.081,2.3988,0,0.463,-1.448,0.07,"tempéré du Nord et de l'Est, hivers frais"
+Brest,48.3904,-4.4861,2,0.123,-2.953,3.95,océanique doux et humide
+Caen,49.1829,-0.3707,0,0.293,-2.253,1.062,"tempéré du Nord et de l'Est, hivers frais"
+Carcassonne,43.213,2.3491,3,0.18,3.562,0.309,"Sud intérieur, étés chauds"
+Chambery,45.5646,5.9178,3,-0.021,-0.56,-0.296,"Sud intérieur, étés chauds"
+Chateauroux,46.8103,1.6911,0,0.424,-1.383,0.28,"tempéré du Nord et de l'Est, hivers frais"
+Clermont-Ferrand,45.7772,3.087,0,0.477,-1.908,-1.055,"tempéré du Nord et de l'Est, hivers frais"
+Colmar,48.0794,7.3585,0,0.508,-2.253,-1.433,"tempéré du Nord et de l'Est, hivers frais"
+Dijon,47.322,5.0415,0,0.552,-2.126,-1.394,"tempéré du Nord et de l'Est, hivers frais"
+Gap,44.5594,6.079,3,0.07,0.999,-4.391,"Sud intérieur, étés chauds"
+Grenoble,45.1885,5.7245,3,0.176,0.038,-0.006,"Sud intérieur, étés chauds"
+La Rochelle,46.1603,-1.1511,2,0.03,1.196,1.851,océanique doux et humide
+Le Havre,49.4944,0.1079,2,-0.039,-2.898,2.487,océanique doux et humide
+Lille,50.6292,3.0573,0,0.517,-3.416,0.044,"tempéré du Nord et de l'Est, hivers frais"
+Limoges,45.8336,1.2611,0,0.48,-2.32,0.345,"tempéré du Nord et de l'Est, hivers frais"
+Lyon,45.764,4.8357,3,0.127,0.558,-1.784,"Sud intérieur, étés chauds"
+Marseille,43.2965,5.3698,1,0.643,7.485,-0.441,méditerranéen chaud et sec
+Metz,49.1193,6.1757,0,0.584,-3.418,-1.188,"tempéré du Nord et de l'Est, hivers frais"
+Montauban,44.0176,1.354,3,0.42,1.734,0.042,"Sud intérieur, étés chauds"
+Montpellier,43.6108,3.8767,1,0.545,6.161,-0.594,méditerranéen chaud et sec
+Mulhouse,47.7508,7.3359,0,0.479,-2.2,-1.732,"tempéré du Nord et de l'Est, hivers frais"
+Nancy,48.6921,6.1844,0,0.569,-3.612,-1.184,"tempéré du Nord et de l'Est, hivers frais"
+Nantes,47.2184,-1.5536,2,-0.226,-0.135,1.019,océanique doux et humide
+Nice,43.7102,7.262,1,0.664,7.541,0.003,méditerranéen chaud et sec
+Nimes,43.8367,4.3601,1,0.498,6.248,-1.225,méditerranéen chaud et sec
+Orleans,47.9029,1.9093,0,0.527,-1.576,-0.092,"tempéré du Nord et de l'Est, hivers frais"
+Paris,48.8566,2.3522,0,0.569,-2.196,-0.101,"tempéré du Nord et de l'Est, hivers frais"
+Pau,43.2951,-0.3708,2,0.097,-0.983,2.622,océanique doux et humide
+Perpignan,42.6887,2.8948,1,0.598,7.76,-0.445,méditerranéen chaud et sec
+Poitiers,46.5802,0.3404,0,0.28,-0.58,0.203,"tempéré du Nord et de l'Est, hivers frais"
+Reims,49.2583,4.0317,0,0.603,-2.869,-0.585,"tempéré du Nord et de l'Est, hivers frais"
+Rennes,48.1173,-1.6778,0,0.369,-1.672,0.816,"tempéré du Nord et de l'Est, hivers frais"
+Rouen,49.4432,1.0993,0,0.47,-3.315,0.552,"tempéré du Nord et de l'Est, hivers frais"
+Saint-Etienne,45.4397,4.3872,0,0.24,-1.033,-1.837,"tempéré du Nord et de l'Est, hivers frais"
+Strasbourg,48.5734,7.7521,0,0.512,-2.368,-1.22,"tempéré du Nord et de l'Est, hivers frais"
+Tarbes,43.2328,0.0781,2,0.057,-1.133,2.042,océanique doux et humide
+Toulon,43.1242,5.928,1,0.665,8.053,0.475,méditerranéen chaud et sec
+Toulouse,43.6047,1.4442,3,0.413,1.803,0.477,"Sud intérieur, étés chauds"
+Tours,47.3941,0.6848,0,0.334,-0.738,0.15,"tempéré du Nord et de l'Est, hivers frais"
+Valence,44.9334,4.8924,3,0.283,2.903,-1.994,"Sud intérieur, étés chauds"

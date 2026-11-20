@@ -1,1 +1,13 @@
-pandas
+numpy
+pandas>=2.2
+matplotlib
+scikit-learn>=1.6
+scipy
+joblib
+requests
+openai>=2.0
+python-dotenv
+streamlit
+jupyterlab
+nbconvert
+ipykernel
