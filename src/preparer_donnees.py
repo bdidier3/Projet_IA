@@ -49,8 +49,9 @@ def climat_mensuel(jours):
     cumul = (jours.groupby(["ville", "annee", "mois"])["precipitation_sum"].sum()
              .groupby(["ville", "mois"]).mean().rename("pluie_mm"))
     mensuel = moyennes.join(cumul).reset_index()
-    mensuel["part_jours_pluie"] = mensuel["part_jours_pluie"].round(2)
-    return mensuel.round(1)
+    # Une décimale suffit, sauf pour la part de jours de pluie (entre 0 et 1) : deux décimales
+    return mensuel.round({"t_moy": 1, "t_max": 1, "t_min": 1, "soleil_h": 1,
+                          "part_jours_pluie": 2, "pluie_mm": 1})
 
 
 def variables_clustering(jours):

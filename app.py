@@ -12,7 +12,7 @@ import pandas as pd
 import streamlit as st
 
 from src.agent import MODELE_LLM, SYSTEME, discuter
-from src.outils import NOMS_MOIS
+from src.outils import ARRONDIS, NOMS_MOIS
 
 st.set_page_config(page_title="Conseiller de destinations", page_icon="🧭", layout="wide")
 COULEURS = ["#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#42d4f4", "#f032e6", "#9a6324"]
@@ -35,7 +35,7 @@ with st.sidebar:
     st.write(f"**Clustering** : K-Means, k = {modele['kmeans'].n_clusters}, {len(villes)} villes")
     st.write(f"**Silhouette** : {modele['silhouette']}")
     st.write(f"**Variables** : {len(modele['variables'])} (4 mesures × 4 saisons), standardisées")
-    st.write(f"**LLM** : `{MODELE_LLM}` (température 0)")
+    st.write(f"**LLM** : `{MODELE_LLM}` (température demandée : 0)")
     st.caption("Climat = moyennes 2015-2024. Météo = prévisions Open-Meteo (7 jours max). "
                "Weather data by Open-Meteo.com (CC BY 4.0).")
 
@@ -96,7 +96,7 @@ with onglet_groupes:
     du_mois = mensuel[mensuel["mois"] == mois].merge(villes[["ville", "groupe", "nom_groupe"]], on="ville")
     st.subheader(f"Climat moyen de chaque groupe en {NOMS_MOIS[mois - 1]} (2015-2024)")
     st.dataframe(du_mois.groupby(["groupe", "nom_groupe"])[["t_max", "t_min", "pluie_mm", "part_jours_pluie", "soleil_h"]]
-                 .mean().round(1), width="stretch")
+                 .mean().round(ARRONDIS), width="stretch")
 
     st.subheader("Projection ACP")
     st.caption(f"Les 16 variables projetées sur 2 axes ({modele['variance_acp']:.0%} de la variance conservée) : "

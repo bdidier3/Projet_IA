@@ -26,7 +26,8 @@ streamlit run app.py
 ```
 
 **La clé d'API** n'est ni dans le code ni dans le dépôt : elle est lue dans le fichier `.env`, exclu par le `.gitignore`.
-Une clé Mistral gratuite suffit ([console.mistral.ai](https://console.mistral.ai)). On peut aussi utiliser un autre
+Nous utilisons **Google Gemini** (`gemini-3.5-flash-lite`) avec une clé gratuite créée sur
+[aistudio.google.com](https://aistudio.google.com) (voir `.env.example`). On peut aussi utiliser un autre
 fournisseur compatible OpenAI, ou Ollama en local, en changeant les trois lignes du `.env` (voir `Fournisseurs_LLM.md`
 et `Installer_Ollama.md` dans le dépôt du cours). Le modèle doit savoir appeler des outils.
 
@@ -103,7 +104,7 @@ système demande à l'agent de les distinguer.
 - les arguments sont vérifiés dans le code (mois entre 1 et 12, groupe existant, ville de notre liste, accents tolérés) ;
 - une erreur est renvoyée au modèle sous forme de texte, sans faire planter l'application ;
 - la boucle est limitée à `max_etapes = 6` ;
-- la température est à 0 ;
+- la température demandée est 0, mais d'après la documentation de Google, notre modèle Gemini **ignore** ce réglage ;
 - chaque appel d'outil est journalisé et affiché dans l'application, sous chaque réponse.
 
 ## Expérience 1 — le clustering
@@ -134,12 +135,13 @@ latitude et la longitude ne sont **pas** utilisées : on veut des groupes de cli
 | saisons | 0,365 |
 | annuel | 0,408 |
 
-La version annuelle a une meilleure silhouette, mais elle met **Brest avec Strasbourg et Lille**. Leurs températures
-annuelles sont proches, alors que leurs hivers et leurs étés sont opposés. On garde donc les saisons. Des silhouettes
+La version annuelle a une meilleure silhouette, mais elle met **Brest avec Strasbourg et Lille**. Sur l'année, Brest
+et Strasbourg n'ont que 1,3 °C (t_max) et 2,4 °C (t_min) d'écart, mais 5,8 °C pour les minimales d'hiver et 6,1 °C pour
+les maximales d'été. On garde donc les saisons. Des silhouettes
 calculées dans des espaces de dimensions différentes ne se comparent pas directement : c'est l'interprétation qui tranche.
 
-**C. K-Means contre CAH (ward)** : 43 villes sur 50 sont dans le même groupe, et les silhouettes valent 0,365 contre
-0,374. Les groupes sont donc robustes, sauf le groupe océanique, le plus fragile.
+**C. K-Means contre CAH (ward)** : 45 villes sur 50 sont classées pareil (en associant au mieux les groupes), et les
+silhouettes valent 0,365 contre 0,374. Le groupe océanique est le plus fragile : la CAH n'y garde que Brest et Le Havre.
 
 **Les 4 groupes (personas)** :
 
@@ -162,7 +164,7 @@ L'ACP sur 2 axes conserve 83 % de la variance. Elle ne sert qu'à visualiser.
 
 Le notebook `02_eval_agent.ipynb` mesure trois choses, comme dans le TP7 (section 7) :
 
-1. le **taux de bon premier outil**, sur **30 questions annotées à la main**, dont 5 où il ne faut appeler aucun outil
+1. le **taux de bon premier outil**, sur **30 questions annotées**, dont 5 où il ne faut appeler aucun outil
    (dont une question hors zone, New York) et un mois implicite (« Noël » → 12) ;
 2. les **arguments corrects** (bon mois, bonne ville), sur les questions où on les a annotés ;
 3. les **recommandations conformes** : sur 8 demandes de séjour, toutes les villes citées appartiennent-elles au groupe
@@ -178,7 +180,7 @@ exemples) ou **vagues** (« Climat d'une ville. »), comme `estimer_valeur` cont
 | Tokens d'entrée par appel | *à compléter* | *à compléter* |
 | Recommandations conformes (8 demandes) | *à compléter* | — |
 
-*Modèle : `ministral-8b-latest`, température 0, date de l'exécution : à compléter.* Avec 30 questions, une erreur
+*Modèle : `gemini-3.5-flash-lite`, date de l'exécution : à compléter.* Avec 30 questions, une erreur
 vaut environ 3 points : un écart de quelques points n'est pas significatif.
 
 ## Limites constatées
@@ -196,5 +198,7 @@ vaut environ 3 points : un écart de quelques points n'est pas significatif.
   - le LLM peut mal lire un résultat (prendre aujourd'hui pour demain) ;
   - il n'est pas strictement reproductible ;
   - chaque question coûte plusieurs allers-retours avec l'API, donc du temps, des tokens et des erreurs 429 possibles.
+- **L'évaluation de l'agent** : les questions et leurs annotations ont été rédigées avec un assistant de programmation,
+  après les descriptions des outils. C'est un biais possible : le TP7 conseille l'inverse.
 - **Le périmètre** : le climat n'est qu'un critère (pas de prix, d'activités ni de transport), et seules 50 villes
   de métropole sont couvertes.

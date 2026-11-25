@@ -31,6 +31,7 @@ NOMS_MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "
              "septembre", "octobre", "novembre", "décembre"]
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 COLONNES_CLIMAT = ["t_max", "t_min", "pluie_mm", "part_jours_pluie", "soleil_h"]
+ARRONDIS = {"t_max": 1, "t_min": 1, "pluie_mm": 1, "part_jours_pluie": 2, "soleil_h": 1}
 
 
 # --- Vérification des arguments (ils sont écrits par le LLM : on ne leur fait pas confiance) ---
@@ -87,7 +88,7 @@ def decrire_groupes(mois):
             "nom": nom,
             "nb_villes": len(villes),
             "exemples": list(villes["ville"].head(4)),
-            "climat_moyen": villes[COLONNES_CLIMAT].mean().round(1).to_dict(),
+            "climat_moyen": {c: round(float(villes[c].mean()), ARRONDIS[c]) for c in COLONNES_CLIMAT},
         })
     return {"mois": NOMS_MOIS[mois - 1], "periode": "moyennes 2015-2024", "groupes": groupes}
 

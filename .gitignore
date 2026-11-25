@@ -1,6 +1,8 @@
-pyproject.toml
+# Clé d'API : ne jamais la publier
+.env
+
+# Environnement Python
 .venv/
 __pycache__/
 .python-version
-uv.lock
-__init__.py
+.ipynb_checkpoints/
