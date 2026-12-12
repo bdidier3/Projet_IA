@@ -1,0 +1,18 @@
+{
+  "modele": "gemini-3.5-flash-lite",
+  "date": "2026-12-12",
+  "nb_questions": 30,
+  "bon_premier_outil": {
+    "précises": 1.0,
+    "vagues": 0.77
+  },
+  "arguments_corrects": {
+    "précises": 1.0,
+    "vagues": 0.65
+  },
+  "tokens_entree_par_appel": {
+    "précises": 1010.2,
+    "vagues": 466.2
+  },
+  "recommandations_conformes": "8/8"
+}

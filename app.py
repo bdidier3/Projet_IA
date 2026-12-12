@@ -115,7 +115,7 @@ with onglet_exp:
     st.dataframe(experience, width="stretch", hide_index=True)
     st.caption("L'expérience sur l'agent (choix des outils) est dans notebooks/02_eval_agent.ipynb et le README.")
     try:
-        with open("modeles/evaluation_agent.json") as f:
+        with open("modeles/evaluation_agent.json", encoding="utf-8") as f:
             st.subheader("Expérience agent : taux de bon premier outil")
             st.json(json.load(f))
     except FileNotFoundError:

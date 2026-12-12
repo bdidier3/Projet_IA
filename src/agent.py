@@ -16,7 +16,7 @@ from openai import OpenAI, RateLimitError
 from src.outils import FONCTIONS, OUTILS
 
 load_dotenv()  # lit le fichier .env : la clé n'apparaît jamais dans le code
-MODELE_LLM = os.environ.get("LLM_MODEL", "ministral-8b-latest")
+MODELE_LLM = os.environ.get("LLM_MODEL", "gemini-3.5-flash-lite")
 _client = None
 
 SYSTEME = (

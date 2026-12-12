@@ -6,3 +6,6 @@
 __pycache__/
 .python-version
 .ipynb_checkpoints/
+
+# Dossier de rendu (zip, message), hors dépôt
+rendu/

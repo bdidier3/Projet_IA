@@ -175,13 +175,28 @@ exemples) ou **vagues** (« Climat d'une ville. »), comme `estimer_valeur` cont
 
 | Mesure | Descriptions précises | Descriptions vagues |
 |---|---|---|
-| Bon premier outil (30 questions) | *à compléter* | *à compléter* |
-| Arguments corrects | *à compléter* | *à compléter* |
-| Tokens d'entrée par appel | *à compléter* | *à compléter* |
-| Recommandations conformes (8 demandes) | *à compléter* | — |
+| Bon premier outil (30 questions) | **100 %** (30/30) | 77 % (23/30) |
+| Arguments corrects (20 questions annotées) | **100 %** (20/20) | 65 % (13/20) |
+| Tokens d'entrée par appel | 1 010 | 466 |
+| Recommandations conformes (8 demandes) | **8/8** | — |
 
-*Modèle : `gemini-3.5-flash-lite`, date de l'exécution : à compléter.* Avec 30 questions, une erreur
-vaut environ 3 points : un écart de quelques points n'est pas significatif.
+*Modèle : `gemini-3.5-flash-lite`, exécution du 12 décembre 2026.* Avec 30 questions, une erreur
+vaut environ 3 points : un écart de quelques points ne serait pas significatif, mais ici l'écart est de 23 points.
+
+**Ce que montrent les erreurs.** Avec les descriptions vagues, les 7 erreurs sont toutes du même type : le modèle
+appelle d'abord `date_du_jour` au lieu de `decrire_groupes` (6 questions « où partir en août / en février… ») ou
+de `climat_ville` (Toulouse). Sans la précision « climat moyen sur 10 ans, à utiliser pour un mois donné », il ne
+sait pas que le mois suffit et croit avoir besoin de la date. Les arguments faux en découlent : quand le premier outil
+est faux, ses arguments le sont aussi. Les questions sans outil (« aucun ») et la question hors zone sont bien
+traitées dans les deux versions.
+
+**Le coût.** Les descriptions précises doublent les tokens d'entrée (1 010 contre 466) à **chaque** appel. Le gain
+(+23 points sur le choix de l'outil, +35 sur les arguments) justifie largement ce coût.
+
+**Les recommandations** : sur les 8 demandes de séjour, toutes les villes citées appartiennent au groupe attendu
+(par exemple Nîmes et Perpignan pour « chaud et sec en août », Brest et Le Havre pour « de la fraîcheur en juillet »).
+8 demandes, c'est peu : ce résultat montre que l'agent lit correctement les résultats du clustering, pas qu'il ne se
+trompe jamais.
 
 ## Limites constatées
 
